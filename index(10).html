@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Midnight Marauders</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Nunito:ital,wght@0,400;0,600;0,700;1,700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f9fffd;--blue:#e2e9f7;--pink:#fff2fe;--mint:#b4ffe5;--ink:#7f8fa9;--line:#d5deee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,36px);line-height:1.05;font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;color:var(--ink)}h1 button{font:inherit;border:0;background:none;padding:0;text-align:left}
+button,select,input{font:inherit;color:var(--ink);background:#fff;border:1px solid #b9c5da;border-radius:6px;min-height:44px;padding:8px 12px}
+input,textarea{width:100%}button{cursor:pointer}button.main{background:var(--blue);border:2px solid var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.card{max-width:440px;margin:48px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;gap:14px}
+.or{text-align:center}.link{border:0;background:none;text-decoration:underline;padding:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row>span{flex:1 1 200px;overflow-wrap:anywhere}
+#admin h2{margin-top:24px}#admin p{max-width:65ch;margin:6px 0}code{overflow-wrap:anywhere;background:var(--blue);padding:2px 6px;border-radius:4px}
+.ro input{border-color:transparent;background:transparent}
+</style></head><body>
+<style>
+header{background:var(--mint)}#log{font-style:italic}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:16px}
+header h1{flex:1 1 240px}nav{display:flex;gap:8px;flex-wrap:wrap}
+[aria-pressed=true]{background:var(--pink);border-color:var(--ink);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:16px}
+.bar .sp{flex:1}
+#sum{padding-bottom:12px}
+</style>
+<header><div class="wrap"><h1><button id="home">Midnight Marauders</button></h1>
+<nav id="nav" hidden><button id="tab-month" aria-pressed="true">Month</button><button id="tab-search" aria-pressed="false">Search</button><button id="tab-admin" aria-pressed="false" hidden>Admin</button><button id="rec" hidden>Rec</button><button id="log" class="main">...keep bouncing...</button></nav></div></header>
+<main class="wrap">
+<p id="boot" class="card" role="status">Loading…</p>
+<section id="signin" class="card" hidden>
+<h2>Sign in</h2>
+<button id="google" class="main">Continue with Google</button>
+<p class="or">or use email</p>
+<form id="ef" novalidate><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+<div class="acts"><button type="submit">Sign in</button><button type="button" id="signup">Create account</button></div></form>
+<button class="link" id="reset">Forgot password?</button><p id="serr" role="alert"></p></section>
+<section id="wait" class="card" hidden>
+<h2>Almost in</h2>
+<div id="ask"><p>Tell Ryan who you are and he'll let you in.</p><form id="rf"><label>Your name<input id="rname" maxlength="40" autocomplete="name"></label><button class="main" type="submit">Ask to join</button></form></div>
+<p id="asked" hidden>Your request is in. Check back once Ryan approves it.</p>
+<p>Your ID: <code id="uid"></code></p><button id="copy">Copy ID</button>
+<p id="werr" role="alert"></p><button id="again">Check again</button><button class="link out">Sign out</button></section>
+<section id="admin" hidden>
+<h2>Who are you?</h2><p id="meline"></p><div class="row"><select id="meSel" aria-label="Your name in the group"></select><button id="meSave">Save</button></div>
+<h2>Requests to join</h2><p>Only approve people you're expecting. Match each one to their history, or add them as new.</p><div id="reqs"></div>
+<h2>Members</h2><p>Matched someone to the wrong name? Choose the right one and click Change.</p><div id="mems"></div><p id="memmsg" role="status"></p>
+<h2>Album covers</h2><p>Finds covers for everything from the spreadsheet. Leave this tab open while it runs. Pause or close it whenever you like, and it picks up where it left off.</p><button id="cvgo" class="main">Start finding covers</button><p id="cvmsg" role="status"></p><div id="cvpick"></div>
+<h2>Tidy up</h2><p>Removes the 13 spreadsheet rows that are not albums.</p><button id="tidy">Remove them</button><p id="tidymsg" role="status"></p>
+<h2>Import from the spreadsheet</h2><p>Choose the import file Claude gave you. Months already on the site are skipped, so running it twice is safe.</p>
+<input type="file" id="file" accept=".json" aria-label="Import file"><label class="row" style="display:flex"><input type="checkbox" id="over" style="width:24px;min-height:24px"><span>Replace months already on the site. This erases anything logged or edited there in those months.</span></label>
+<button id="imp" class="main">Import</button><p id="impmsg" role="status"></p></section>
+<section id="month" hidden>
+<div class="bar">
+<select id="who" aria-label="Person"></select>
+<select id="mon" aria-label="Month"></select><select id="yr" aria-label="Year"></select>
+<button id="today" hidden>Back to this month</button><span class="sp"></span>
+<button id="v-cal" aria-pressed="true">Calendar</button><button id="v-list" aria-pressed="false">List</button></div>
+<p id="sum" role="status">Loading albums…</p>
+<style>
+#days{list-style:none;padding:0;margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px}
+.cal>*{border:1px solid var(--line);border-width:0 1px 1px 0}
+.cal .dow{padding:6px 8px;font-size:14px;background:var(--mint)}
+.day{padding:6px;background:var(--bg)}.cal .day{height:184px;overflow:hidden}
+.day{cursor:pointer}.day:hover{background:#f1f5fd}.day.now{background:var(--pink);box-shadow:inset 0 0 0 2px var(--ink)}
+.num{min-height:32px;padding:0 4px;border:0;background:none;font-weight:600;text-align:left}
+.al{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:4px 0;min-height:44px;align-items:flex-start;border-radius:4px}
+.al:hover{background:var(--blue)}
+.cov{flex:none;overflow:hidden;width:36px;height:36px;border-radius:3px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.al b,.al i{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.al b{font-weight:600;color:var(--ink)}.al i{font-style:normal}
+.al .more{display:none}
+.list .dow,.list .pad{display:none}
+.list .day{display:grid;grid-template-columns:84px minmax(0,1fr);border-bottom:1px solid var(--line);padding:6px 8px}
+.list .day:nth-child(even):not(.now){background:var(--pink)}
+.list .cov{width:48px;height:48px}.list .al b,.list .al i{font-size:16px}.list .more{display:block;font-size:14px}
+.list .num{align-self:start;min-height:48px}
+.cal .al{padding:3px 0}.cal .cov{width:40px;height:40px}.cal .al b,.cal .al i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal .al>span:last-child{flex:1}
+.cal .al:not(:only-child) .st{display:none}
+.morebtn{min-height:32px;padding:2px 6px;border:0;background:none;font-weight:600;font-size:14px;text-decoration:underline}
+@media(max-width:760px){.cal .al{justify-content:center}.cal .al>span:last-child{display:none}.cal .dow{padding:6px 2px;text-align:center}.cal .day{padding:4px 2px}.morebtn{padding:2px 0;width:100%}}
+dialog h2{margin-bottom:8px}#dayL .al{padding:10px 0;border-bottom:1px solid var(--line);border-radius:0}#dayL .al>span:nth-child(2){flex:1}#dayL .cov{width:72px;height:72px;font-size:22px}.ed{flex:none;text-decoration:underline;font-size:14px}dialog .acts{margin-top:14px}.big .cov{width:min(260px,100%);height:auto;aspect-ratio:1;font-size:64px;border-radius:8px;margin-bottom:12px}#recB p{margin-top:6px}#recB a{color:inherit}.ch{flex:1 1 100%}.ch .cov{width:56px;height:56px}
+</style>
+<div id="days" class="cal"></div>
+</section>
+<section id="search" hidden>
+<div class="bar"><input id="q" type="search" placeholder="Artist, album or song" aria-label="Search all albums" style="flex:1 1 220px"><select id="swho" aria-label="Whose albums"></select><select id="syr" aria-label="Search year"></select></div>
+<p id="scount" role="status"></p><div id="results" class="list"></div>
+</section>
+<style>footer{padding:28px 0 40px;font-size:14px}footer button{margin-top:8px}</style>
+<footer id="foot" hidden><span id="whoami"></span> <button class="link out">Sign out</button></footer>
+</main>
+<style>
+dialog{border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:20px;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#7f8fa988}form{display:grid;gap:12px}label{display:grid;gap:4px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.acts{display:flex;gap:8px;flex-wrap:wrap}
+#hits{display:grid;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 8px}#hits:empty{display:none}
+</style>
+<dialog id="dayd" aria-labelledby="dayT"><h2 id="dayT"></h2><div id="dayL" class="list"></div><div class="acts"><button id="dayAdd" class="main">Log another</button><button id="dayX">Close</button></div></dialog>
+<dialog id="recd" aria-labelledby="recT"><h2 id="recT">Something you haven't logged</h2><div id="recB" aria-live="polite"></div><div class="acts"><button id="recMore" class="main">Another one</button><button id="recLog">Log this album</button><button id="recX">Close</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
+<h2 id="dt">Log an album</h2>
+<label id="fl">Find an album<input id="find" autocomplete="off" placeholder="Type 3 or more letters"></label>
+<div id="hits"></div>
+<label>Artist<input id="artist" autocomplete="off"></label>
+<label>Album<input id="album" autocomplete="off"></label>
+<div class="two"><label>Album year<input id="year" inputmode="numeric" autocomplete="off"></label><label>Rating (0 to 5)<input id="rating" inputmode="decimal" placeholder="4.25" autocomplete="off"></label></div>
+<label>Standout song<input id="song" autocomplete="off"></label>
+<label>Recommended by<input id="rec" autocomplete="off" placeholder="A person, article, podcast"></label>
+<label>Day listened<input id="date" type="date"></label>
+<p id="err" role="alert"></p>
+<div class="acts"><button class="main" type="submit" id="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+</form></dialog>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,writeBatch,deleteField} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+// This config is meant to be public. The Firestore rules are what protect the data.
+const app=initializeApp({apiKey:'AIzaSyCLwdD_wnwYzGuyQpmZxWY9OINqokQwQQo',authDomain:'midnight-marauders.firebaseapp.com',projectId:'midnight-marauders',storageBucket:'midnight-marauders.firebasestorage.app',messagingSenderId:'1044935916485',appId:'1:1044935916485:web:7ca9065147a70d9cd8a9ac'});
+const auth=getAuth(app),db=getFirestore(app);
+/* Data: people/{id} {name} · members/{uid} {person} · requests/{uid} {name,email}
+   months/{person}_{YYYY-MM} {person, ym, entries:{id:{date,artist,album,year,rating,song,rec,cover,itunesId,genre}}} */
+const $=i=>document.getElementById(i),MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),iso=(y,m,d)=>`${y}-${p2(m+1)}-${p2(d)}`;
+const now=()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth(),d:d.getDate()}},today=()=>{const t=now();return iso(t.y,t.m,t.d)};
+const HUES=['#e2e9f7','#fbe3f9','#d3e0f5','#efe4fb','#b4ffe5','#f6dcee'],FIRST=2021;
+let user=null,me=null,isAdmin=false,people=[],months=new Map(),allLoaded=false,unsub=null,edit=null,pick=null,found=[];
+const t0=now(),st={who:null,y:t0.y,m:t0.m,tab:'month',view:innerWidth<700?'list':'cal'};
+const name=id=>people.find(p=>p.id===id)?.name||id,key=(w,ym)=>w+'_'+ym,ymOf=d=>d.slice(0,7);
+const rows=m=>m?Object.entries(m.entries||{}).map(([id,e])=>({...e,id,who:m.person})):[];
+const show=v=>{for(const x of['boot','signin','wait','admin','month','search'])$(x).hidden=x!==v;const inside=['admin','month','search'].includes(v);$('nav').hidden=$('foot').hidden=!inside};
+const denied=e=>e?.code==='permission-denied';
+
+/* sign in */
+const MSG={'auth/invalid-credential':'That email and password do not match.','auth/email-already-in-use':'That email already has an account. Use Sign in.','auth/weak-password':'Use at least 6 characters.','auth/invalid-email':'Check the email address.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/unauthorized-domain':'This web address is not on the Firebase authorized domains list yet.','auth/operation-not-allowed':'This way of signing in is not turned on in Firebase yet.','auth/too-many-requests':'Too many tries. Wait a few minutes.'};
+const tryAuth=async(f,ok='')=>{$('serr').textContent='';try{await f();$('serr').textContent=ok}catch(e){$('serr').textContent=MSG[e.code]??'Could not sign in ('+(e.code||'unknown problem')+').'}};
+$('google').onclick=()=>tryAuth(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+$('ef').onsubmit=e=>{e.preventDefault();tryAuth(()=>signInWithEmailAndPassword(auth,$('email').value.trim(),$('pw').value))};
+$('signup').onclick=()=>tryAuth(()=>createUserWithEmailAndPassword(auth,$('email').value.trim(),$('pw').value));
+$('reset').onclick=()=>tryAuth(()=>sendPasswordResetEmail(auth,$('email').value.trim()),'If that email has an account, a reset link is on its way.');
+for(const b of document.querySelectorAll('.out'))b.onclick=()=>signOut(auth);
+
+async function enter(){
+ $('werr').textContent='';me=null;isAdmin=false;
+ try{me=(await getDoc(doc(db,'members',user.uid))).data()?.person||null}catch(e){if(!denied(e)){$('werr').textContent='Could not reach the database. Check your connection and try again.'}}
+ try{await getDocs(collection(db,'requests'));isAdmin=true}catch{}
+ if(!me&&!isAdmin){let asked=false;try{asked=(await getDoc(doc(db,'requests',user.uid))).exists()}catch{}
+  $('uid').textContent=user.uid;$('ask').hidden=asked;$('asked').hidden=!asked;$('rname').value||=user.displayName||'';return show('wait')}
+ await loadPeople();st.who=me||people[0]?.id||null;$('tab-admin').hidden=!isAdmin;$('log').hidden=$('rec').hidden=!me;
+ $('whoami').textContent=me?'Signed in as '+name(me)+'.':'Signed in.';st.tab=me?'month':'admin';fill();draw()}
+async function loadPeople(){people=(await getDocs(collection(db,'people'))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.id===me)-(a.id===me)||a.name.localeCompare(b.name))}
+onAuthStateChanged(auth,async u=>{unsub?.();unsub=null;user=u;months=new Map();allLoaded=false;people=[];if($('dlg').open)$('dlg').close();
+ if(!u)return show('signin');show('boot');try{await enter()}catch{$('boot').textContent='Something went wrong while loading. Refresh the page to try again.';show('boot')}});
+$('rf').onsubmit=async e=>{e.preventDefault();const n=$('rname').value.trim();if(!n)return;try{await setDoc(doc(db,'requests',user.uid),{name:n,email:user.email||''});$('ask').hidden=true;$('asked').hidden=false}catch{$('werr').textContent='The request did not go through. The site may still be getting set up.'}};
+$('again').onclick=()=>enter();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(user.uid);$('copy').textContent='Copied'}catch{$('werr').textContent='Select the ID above and copy it.'}};
+
+/* month and search */
+const cov=e=>{const L=esc((String(e.album).match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase());let h=0;for(const c of e.artist+e.album)h=(h*31+c.charCodeAt(0))>>>0;
+ return`<span class="cov" title="${esc(e.album+' by '+e.artist)}" data-l="${L}" aria-hidden="true" style="background:${HUES[h%6]}">${/^https:\/\//.test(e.cover||'')?`<img src="${esc(e.cover)}" alt="" loading="lazy">`:L}</span>`};
+document.addEventListener('error',e=>{const c=e.target.closest?.('.cov');if(c)c.textContent=c.dataset.l},true);
+const card=(e,w)=>`<button class="al" data-id="${esc(e.id)}" data-m="${esc(key(e.who,ymOf(e.date)))}">${cov(e)}<span><b>${esc(e.album)}</b><i>${esc(e.artist)}</i><i class="st">${e.rating!=null?'★ '+esc(e.rating):''}</i><span class="more">${[w&&name(e.who),w&&e.date,e.year,e.song&&'Standout: '+e.song,e.rec&&'From: '+e.rec].filter(Boolean).map(esc).join(' · ')}</span></span></button>`;
+const opts=(el,a,v)=>{el.innerHTML=a.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');el.value=v??''};
+function fill(){const P=people.map(p=>[p.id,p.name]),ys=[];for(let y=now().y+1;y>=FIRST;y--)ys.push([y,y]);
+ opts($('who'),P,st.who);opts($('swho'),[['','Everyone'],...P],'');opts($('mon'),MN.map((n,i)=>[i,n]),st.m);opts($('yr'),ys,st.y);opts($('syr'),[['','All years'],...ys],'');
+ opts($('meSel'),[['','Choose your name'],...P],me)}
+const onDay=(es,k)=>es.filter(e=>e.date===k).sort((a,b)=>(a.n??1e15)-(b.n??1e15));
+const dayCards=(es,k)=>{const a=onDay(es,k),cut=st.view==='cal'&&a.length>3?2:a.length;return`<div>${a.slice(0,cut).map(e=>card(e)).join('')}${a.length>cut?`<button class="morebtn">+${a.length-cut} more</button>`:''}</div>`};
+let watching='';
+function watch(){if(!st.who)return;const k=key(st.who,ymOf(iso(st.y,st.m,1)));if(watching===k&&unsub)return;unsub?.();watching=k;
+ unsub=onSnapshot(doc(db,'months',k),s=>{if(s.exists())months.set(k,s.data());else months.delete(k);loaded.add(k);if(st.tab==='month')month()},()=>{$('sum').textContent='This month did not load. Refresh the page to try again.'})}
+const loaded=new Set();
+function month(){
+ const {y,m,who}=st,ym=ymOf(iso(y,m,1)),k0=key(who,ym),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,es=rows(months.get(k0)),mine=who===me;
+ $('who').value=who;$('mon').value=m;$('yr').value=y;$('today').hidden=y===now().y&&m===now().m;
+ $('v-cal').setAttribute('aria-pressed',st.view==='cal');$('v-list').setAttribute('aria-pressed',st.view==='list');
+ const r=es.filter(e=>e.rating!=null),t=today();
+ $('sum').textContent=es.length?`${es.length} album${es.length>1?'s':''} on ${new Set(es.map(e=>e.date)).size} days`+(r.length?`, average rating ${(r.reduce((a,e)=>a+e.rating,0)/r.length).toFixed(2)}`:''):loaded.has(k0)?`Nothing logged by ${name(who)} in ${MN[m]} ${y}.`:'Loading albums…';
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div class="pad"></div>'.repeat(lead);
+ for(let d=1;d<=n;d++){const k=iso(y,m,d);const see=st.view==='cal'&&es.some(e=>e.date===k);h+=`<div class="day${k===t?' now':''}"${see?` data-day="${k}"`:mine?` data-add="${k}"`:' style="cursor:default"'}>${see||mine?`<button class="num" aria-label="${see?'See albums from':'Log an album on'} ${MN[m]} ${d}">${d}</button>`:`<span class="num">${d}</span>`}${dayCards(es,k)}</div>`}
+ h+='<div class="pad"></div>'.repeat((7-(lead+n)%7)%7);$('days').className=st.view;$('days').innerHTML=h}
+async function loadAll(){if(allLoaded)return;for(const d of(await getDocs(collection(db,'months'))).docs)months.set(d.id,d.data());allLoaded=true}
+const everything=()=>[...months.values()].flatMap(rows);
+async function search(){
+ if(!allLoaded){$('scount').textContent='Loading the archive…';try{await loadAll()}catch{$('scount').textContent='The archive did not load. Refresh the page to try again.';return}}
+ const q=$('q').value.trim().toLowerCase(),w=$('swho').value,y=$('syr').value;
+ found=everything().filter(e=>(!w||e.who===w)&&(!y||e.date.startsWith(y))&&(!q||(e.artist+' '+e.album+' '+e.song).toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+ $('scount').textContent=`${found.length.toLocaleString()} entries`+(found.length>100?', showing the latest 100':'');$('results').innerHTML=found.slice(0,100).map(e=>card(e,1)).join('')}
+function draw(){for(const t of['month','search','admin'])$('tab-'+t).setAttribute('aria-pressed',st.tab===t);show(st.tab);
+ if(st.tab==='month'){watch();if(st.who)month();else $('sum').textContent='Nothing here yet.'}else if(st.tab==='search')search();else adminView()}
+for(const t of['month','search','admin'])$('tab-'+t).onclick=()=>{st.tab=t;draw();if(t==='search')$('q').focus()};
+$('home').onclick=()=>{if(!me)return;const t=now();st.who=me;st.y=t.y;st.m=t.m;st.tab='month';draw()};
+$('today').onclick=()=>{const t=now();st.y=t.y;st.m=t.m;draw()};
+$('who').onchange=e=>{st.who=e.target.value;draw()};$('mon').onchange=e=>{st.m=+e.target.value;draw()};$('yr').onchange=e=>{st.y=+e.target.value;draw()};
+$('v-cal').onclick=()=>{st.view='cal';month()};$('v-list').onclick=()=>{st.view='list';month()};
+$('q').oninput=search;$('swho').onchange=search;$('syr').onchange=search;
+
+/* log and edit */
+const FL=['artist','album','year','rating','song','rec','date'];
+function open(e,date){back=null;edit=e||null;pick=null;const ro=!!e&&e.who!==me;$('dt').textContent=ro?`${name(e.who)}'s album`:e?'Edit album':'Log an album';
+ $('del').hidden=!e||ro;$('save').hidden=$('fl').hidden=ro;$('f').classList.toggle('ro',ro);$('cancel').textContent=ro?'Close':'Cancel';$('save').disabled=false;
+ $('err').textContent='';$('find').value='';$('hits').innerHTML='';for(const k of FL){$(k).value=e?e[k]??'':'';$(k).readOnly=ro}$('date').value=e?e.date:date||today();
+ $('dlg').showModal();$(ro?'cancel':e?'rating':'find').focus()}
+$('log').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('pointerdown',ev=>{const b=d.getBoundingClientRect();if(ev.target===d&&(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)){ev.preventDefault();d.close()}});
+const pickCard=ev=>{const c=ev.target.closest('.al[data-id]');if(!c)return false;const e=rows(months.get(c.dataset.m)).find(x=>x.id===c.dataset.id);if(e)open(e);return true};
+let back=null;
+const reopen=()=>{const k=back;back=null;if(k&&st.tab==='month'&&ymOf(k)===ymOf(iso(st.y,st.m,1))&&onDay(rows(months.get(key(st.who,ymOf(k)))),k).length)dayList(k)};
+function dayList(k){const es=onDay(rows(months.get(key(st.who,ymOf(k)))),k);$('dayT').textContent=new Date(k+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});$('dayL').innerHTML=es.map(e=>card(e).replace('</button>',`<span class="ed">${st.who===me?'Edit':'Details'}</span></button>`)).join('');$('dayAdd').hidden=st.who!==me;$('dayAdd').onclick=()=>{$('dayd').close();open(null,k);back=k};$('dayd').showModal()}
+$('dayL').onclick=ev=>{if(ev.target.closest('.al')){$('dayd').close();pickCard(ev);back=edit?.date||null}};$('dayX').onclick=()=>$('dayd').close();
+document.querySelector('main').addEventListener('click',ev=>{const m=ev.target.closest('[data-day]'),a=ev.target.closest('[data-add]');if(m)return dayList(m.dataset.day);if(!pickCard(ev)&&a)open(null,a.dataset.add)});
+const jsonp=u=>new Promise((ok,no)=>{const n='cb'+Math.random().toString(36).slice(2),s=document.createElement('script'),end=()=>{clearTimeout(t);delete window[n];s.remove()},t=setTimeout(()=>{end();no()},8000);window[n]=d=>{end();ok(d)};s.onerror=()=>{end();no()};s.src=u+'&callback='+n;document.head.append(s)});
+async function itunes(q){const u='https://itunes.apple.com/search?media=music&entity=album&limit=8&term='+encodeURIComponent(q);let d;try{const r=await fetch(u);if(!r.ok)throw 0;d=await r.json()}catch{d=await jsonp(u)}
+ return d.results.filter(x=>x.collectionName).map(x=>({artist:x.artistName,album:x.collectionName.replace(/ - (Single|EP)$/,''),year:+(x.releaseDate||'').slice(0,4)||null,cover:(x.artworkUrl100||'').replace('100x100','300x300'),itunesId:x.collectionId||null,genre:x.primaryGenreName||''}))}
+async function brainz(q){const r=await fetch('https://musicbrainz.org/ws/2/release-group?fmt=json&limit=8&query='+encodeURIComponent(q.replace(/[^\p{L}\p{N}\s]/gu,' ')));if(!r.ok)throw 0;
+ return(await r.json())['release-groups'].map(x=>({artist:(x['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join(''),album:x.title,year:+(x['first-release-date']||'').slice(0,4)||null,cover:'https://coverartarchive.org/release-group/'+x.id+'/front-250',itunesId:null,genre:''}))}
+let timer,turn=0,hits=[];
+$('find').oninput=()=>{clearTimeout(timer);const q=$('find').value.trim(),n=++turn;if(q.length<3){$('hits').innerHTML='';return}
+ timer=setTimeout(async()=>{$('hits').innerHTML='<p>Searching…</p>';let bad=0,a=[];try{a=await itunes(q)}catch{bad++}if(!a.length)try{a=await brainz(q)}catch{bad++}
+  if(n!==turn)return;hits=a;$('hits').innerHTML=a.length?a.map((x,i)=>`<button type="button" class="al" data-h="${i}">${cov(x)}<span><b>${esc(x.album)}</b><i>${esc(x.artist)}${x.year?', '+esc(x.year):''}</i></span></button>`).join(''):bad>1?'<p>Album search is not answering right now. Type the artist and album in below.</p>':'<p>No match. Type the artist and album in below.</p>'},500)};
+$('hits').onclick=ev=>{const b=ev.target.closest('[data-h]');if(!b)return;pick=hits[b.dataset.h];turn++;$('artist').value=pick.artist;$('album').value=pick.album;$('year').value=pick.year??'';$('hits').innerHTML='';$('find').value='';$('rating').focus()};
+$('f').onsubmit=async ev=>{ev.preventDefault();if(edit&&edit.who!==me)return;const o={};for(const k of FL)o[k]=$(k).value.trim();const err=t=>{$('err').textContent=t};
+ if(!o.artist||!o.album)return err('Add an artist and an album.');if(!/^\d{4}-\d\d-\d\d$/.test(o.date)||+o.date.slice(0,4)<FIRST||+o.date.slice(0,4)>now().y+1)return err('Pick the day you listened.');
+ if(o.rating!==''&&!(+o.rating>=0&&+o.rating<=5))return err('Ratings go from 0 to 5.');if(o.year&&!/^\d{4}$/.test(o.year))return err('Use a four-digit year.');
+ o.rating=o.rating===''?null:+o.rating;o.year=o.year?+o.year:null;
+ // keep the matched cover only while the album is still the one that was matched
+ const src=pick&&pick.album===o.album&&pick.artist===o.artist?pick:edit&&edit.album===o.album&&edit.artist===o.artist?edit:null;
+ o.cover=src?.cover||'';o.itunesId=src?.itunesId||null;o.genre=src?.genre||'';o.cv=src?.cv||'';o.n=edit?.n??Date.now();
+ const id=edit?.id||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ym=ymOf(o.date),b=writeBatch(db);
+ b.set(doc(db,'months',key(me,ym)),{person:me,ym,entries:{[id]:o}},{merge:true});
+ if(edit&&ymOf(edit.date)!==ym)b.update(doc(db,'months',key(me,ymOf(edit.date))),{['entries.'+id]:deleteField()});
+ $('save').disabled=true;try{await b.commit()}catch{$('save').disabled=false;return err('That did not save. Check your connection and try again.')}
+ const put=(k,f)=>{const x=months.get(k);months.set(k,{person:me,ym:k.slice(-7),entries:f({...(x?.entries||{})})})};
+ if(edit)put(key(me,ymOf(edit.date)),x=>{delete x[id];return x});put(key(me,ym),x=>({...x,[id]:o}));
+ $('dlg').close();if(st.tab!=='search'){st.tab='month';st.who=me;st.y=+o.date.slice(0,4);st.m=+o.date.slice(5,7)-1}draw();reopen()};
+let sure=0;$('del').onclick=async()=>{if(!sure){sure=1;$('del').textContent='Tap again to delete';setTimeout(()=>{sure=0;$('del').textContent='Delete'},3000);return}
+ const k=key(me,ymOf(edit.date));try{await updateDoc(doc(db,'months',k),{['entries.'+edit.id]:deleteField()})}catch{$('err').textContent='That did not delete. Try again.';return}
+ const x=months.get(k);if(x){const en={...x.entries};delete en[edit.id];months.set(k,{...x,entries:en})}$('dlg').close();draw();reopen()};
+
+/* matching */
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[([][^)\]]*[)\]]/g,' ').replace(/ - (single|ep)$/,'').replace(/&/g,' and ').replace(/\bthe\b/g,' ').replace(/[^\p{L}\p{N}]/gu,'')||String(t||'').toLowerCase().trim();
+const same=e=>norm(e.artist)+'|'+norm(e.album);
+const like=(a,b)=>{if(a===b)return 1;const n=Math.max(a.length,b.length);if(!n)return 0;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return 1-p[b.length]/n};
+const best=(e,list)=>{const A=norm(e.artist),B=norm(e.album),va=A==='variousartists';let top=null,sc=0;for(const x of list){const a=norm(x.artist),b=norm(x.album),al=like(B,b),ar=va||(Math.min(A.length,a.length)>3&&(a.includes(A)||A.includes(a)))?1:like(A,a);
+  if(al<.85||ar<.8)continue;const v=al*3+ar+(e.year&&x.year?Math.max(0,.5-Math.abs(e.year-x.year)*.1):0);if(v>sc){sc=v;top=x}}return top};
+const ask=e=>norm(e.artist)==='variousartists'?e.album:e.artist+' '+e.album;
+
+/* rec */
+async function rec(){$('recB').innerHTML='<p>Digging through the crates…</p>';$('recLog').hidden=true;if(!$('recd').open)$('recd').showModal();
+ try{await loadAll()}catch{$('recB').innerHTML='<p>The archive did not load. Close this and try again.</p>';return}
+ const all=everything().filter(e=>e.artist&&!junk(e)),mine=new Set(all.filter(e=>e.who===me).map(same)),pool=new Map();for(const e of all){const k=same(e);if(!mine.has(k))(pool.get(k)||pool.set(k,[]).get(k)).push(e)}
+ if(!pool.size){$('recB').innerHTML='<p>You have heard everything in here. Wow.</p>';return}
+ const g=[...pool.values()][Math.floor(Math.random()*pool.size)],e={...g[0],cover:g.find(x=>x.cover)?.cover||'',itunesId:g.find(x=>x.itunesId)?.itunesId||null},r=g.filter(x=>x.rating!=null),songs=[...new Set(g.map(x=>x.song).filter(Boolean))].slice(0,3),q=encodeURIComponent(e.artist+' '+e.album);
+ const paint=()=>{$('recB').innerHTML=`<div class="big">${cov(e)}</div><h3>${esc(e.album)}</h3><p>${esc(e.artist)}${e.year?', '+esc(e.year):''}</p><p>Heard by ${esc([...new Set(g.map(x=>name(x.who)))].join(', '))}${r.length?`. ★ ${+(r.reduce((a,x)=>a+x.rating,0)/r.length).toFixed(2)}`:''}</p>${songs.length?`<p>Standout: ${esc(songs.join(', '))}</p>`:''}<p><a target="_blank" rel="noopener" href="https://open.spotify.com/search/${q}">Find on Spotify</a> · <a target="_blank" rel="noopener" href="https://music.apple.com/us/search?term=${q}">Find on Apple Music</a></p>`};
+ paint();$('recLog').hidden=false;$('recLog').onclick=()=>{$('recd').close();open();$('artist').value=e.artist;$('album').value=e.album;$('year').value=e.year??'';pick={...e,cv:''};$('rating').focus()};
+ const t=++recN;if(!e.cover)try{const m=best(e,await itunes(ask(e)));if(m&&t===recN&&$('recd').open){e.cover=m.cover;e.itunesId=m.itunesId;e.genre=m.genre;paint()}}catch{}}
+let recN=0;$('rec').onclick=rec;$('recMore').onclick=rec;$('recX').onclick=()=>$('recd').close();
+
+/* covers: works through albums with no cover. cv on an entry is 'ask' (needs a pick) or 'none' */
+const junk=e=>e.artist===':['||e.album==='[for my ears.]'||(!e.artist&&e.who==='leilaexplores'&&e.date.startsWith('2026-04'));
+const groups=f=>{const g=new Map();for(const e of everything())if(!e.cover&&f(e)&&!junk(e)){const k=same(e);(g.get(k)||g.set(k,[]).get(k)).push(e)}return[...g.values()]};
+async function stamp(g,o){const by=new Map();for(const e of g){const k=key(e.who,ymOf(e.date)),u=by.get(k)||by.set(k,{}).get(k),v={...o};if(e.year||!o.year)delete v.year;for(const f in v)u[`entries.${e.id}.${f}`]=v[f]}
+ const b=writeBatch(db);for(const [k,u] of by)b.update(doc(db,'months',k),u);await b.commit();
+ for(const e of g){const x=months.get(key(e.who,ymOf(e.date)))?.entries?.[e.id];if(x){const yr=x.year;Object.assign(x,o);x.year=yr||o.year||null}}}
+const took=x=>({cover:x.cover,itunesId:x.itunesId,genre:x.genre,year:x.year,cv:''});
+let going=false;const clock=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms)'],{type:'text/javascript'}))),naps=new Map();let napId=0;
+clock.onmessage=e=>{naps.get(e.data)?.();naps.delete(e.data)};const nap=ms=>new Promise(r=>{naps.set(++napId,r);clock.postMessage({id:napId,ms})});
+function covStat(t){const left=groups(e=>!e.cv).length,pickN=groups(e=>e.cv==='ask').length,none=groups(e=>e.cv==='none').length,min=Math.ceil(left*GAP/60000);
+ $('cvmsg').textContent=(t?t+' ':'')+`${left.toLocaleString()} albums to go${left?` (about ${min>90?(min/60).toFixed(1)+' hours':min+' minutes'})`:''}. ${pickN} need your pick, ${none} not found.`;$('cvgo').textContent=going?'Pause':'Start finding covers'}
+const GAP=window.__gap||3300;
+$('cvgo').onclick=async()=>{if(going){going=false;$('cvgo').textContent='Pausing…';return}
+ going=true;const run=user.uid;$('cvmsg').textContent='Loading the archive…';try{await loadAll()}catch{going=false;$('cvmsg').textContent='The archive did not load. Try again.';return}
+ const list=groups(e=>!e.cv);let bad=0,why='';covStat();
+ for(let i=0;i<list.length&&going&&user?.uid===run;){const g=list[i],e=g[0];const t=Date.now();let o=null;
+  try{const a=await itunes(ask(e));let m=best(e,a);if(!m){let b=[];try{b=await brainz(ask(e))}catch{}m=best(e,b);o=m?took(m):{cv:a.length||b.length?'ask':'none'}}else o=took(m);bad=0}
+  catch{if(++bad>=4){why='iTunes stopped answering. Try again in an hour.';break}covStat('iTunes asked for a break, waiting a minute.');await nap(window.__gap||60000);continue}
+  try{await stamp(g,o)}catch{why='Saving stopped working. Try again later.';break}
+  i++;covStat('Working: '+e.album+'.');await nap(Math.max(0,GAP-(Date.now()-t)))}
+ going=false;if(user?.uid===run){covStat(why||'Stopped.');picks()}};
+function picks(){const a=groups(e=>e.cv==='ask').slice(0,20);$('cvpick').innerHTML=a.map((g,i)=>`<div class="row" data-g="${i}"><span><b>${esc(g[0].album)}</b><br>${esc(g[0].artist)}${g[0].year?', '+esc(g[0].year):''}</span><button data-find>Choose cover</button><button data-none>Skip it</button><div class="ch"></div></div>`).join('');
+ $('cvpick').onclick=async ev=>{const w=ev.target.closest('[data-g]');if(!w)return;const g=a[w.dataset.g],ch=w.querySelector('.ch'),c=ev.target.closest('[data-c]');
+  try{if(c){await stamp(g,took(w.opts[c.dataset.c]));w.remove();covStat()}else if(ev.target.matches('[data-none]')){await stamp(g,{cv:'none'});w.remove();covStat()}
+   else if(ev.target.matches('[data-find]')){ch.textContent='Searching…';w.opts=await itunes(ask(g[0]));if(!w.opts.length)w.opts=await brainz(ask(g[0]));ch.innerHTML=w.opts.map((x,i)=>`<button class="al" data-c="${i}">${cov(x)}<span><b>${esc(x.album)}</b><i>${esc(x.artist)}${x.year?', '+esc(x.year):''}</i></span></button>`).join('')||'Nothing found.'}
+  }catch{ch.textContent='That did not work. Try again in a minute.'}
+  if(!$('cvpick').children.length)picks()}}
+$('tidy').onclick=async()=>{$('tidy').disabled=true;try{await loadAll();const a=everything().filter(junk),b=writeBatch(db);for(const e of a)b.update(doc(db,'months',key(e.who,ymOf(e.date))),{['entries.'+e.id]:deleteField()});await b.commit();for(const e of a)delete months.get(key(e.who,ymOf(e.date))).entries[e.id];$('tidymsg').textContent=a.length?`Removed ${a.length} rows.`:'All clean already.'}catch{$('tidymsg').textContent='That did not work. Try again.'}$('tidy').disabled=false};
+
+/* admin */
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'p'+Date.now();
+async function adminView(){$('meline').textContent=me?'You are '+name(me)+'.':'Import the spreadsheet first, then choose your name.';
+ const q=(await getDocs(collection(db,'requests'))).docs;$('reqs').innerHTML=q.length?q.map(d=>`<div class="row" data-u="${esc(d.id)}"><span><b>${esc(d.data().name)}</b><br>${esc(d.data().email)}</span><select aria-label="Match to">${[['','Choose who this is'],...people.map(p=>[p.id,p.name]),['+new','Someone new (no history)']].map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select><button data-ok>Approve</button><button data-no>Decline</button></div>`).join(''):'<p>No one is waiting.</p>';
+ const M=(await getDocs(collection(db,'members'))).docs.filter(d=>d.id!==user.uid);$('mems').innerHTML=M.length?M.map(d=>`<div class="row" data-mu="${esc(d.id)}" data-old="${esc(d.data().person)}"><span><b>${esc(name(d.data().person))}</b></span><select aria-label="Match ${esc(name(d.data().person))} to">${people.map(p=>`<option value="${esc(p.id)}"${p.id===d.data().person?' selected':''}>${esc(p.name)}</option>`).join('')}</select><button data-chg>Change</button></div>`).join(''):'<p>No one has joined yet.</p>'}
+$('mems').onclick=async ev=>{const w=ev.target.closest('[data-mu]');if(!w||!ev.target.matches('[data-chg]'))return;const old=w.dataset.old,to=w.querySelector('select').value,say=t=>{$('memmsg').textContent=t};if(old===to)return say('Pick a different name first, then click Change.');
+ ev.target.disabled=true;try{
+  const mem=(await getDocs(collection(db,'members'))).docs,alone=!mem.some(d=>d.id!==w.dataset.mu&&d.data().person===old),b=writeBatch(db),from=name(old);let moved=0,left=0;
+  // only albums logged on the site move (ids start with n); imported history stays with its person
+  for(const d of(await getDocs(collection(db,'months'))).docs){const m=d.data();if(m.person!==old)continue;const all=Object.entries(m.entries||{}),mv=alone?all.filter(([id])=>id[0]==='n'):[];left+=all.length-mv.length;moved+=mv.length;
+   if(mv.length)b.set(doc(db,'months',key(to,m.ym)),{person:to,ym:m.ym,entries:Object.fromEntries(mv)},{merge:true});
+   if(alone&&mv.length===all.length)b.delete(doc(db,'months',d.id));else if(mv.length)b.update(doc(db,'months',d.id),Object.fromEntries(mv.map(([id])=>['entries.'+id,deleteField()])))}
+  b.set(doc(db,'members',w.dataset.mu),{person:to});if(alone&&!left)b.delete(doc(db,'people',old));await b.commit();
+  months=new Map();allLoaded=false;if(st.who===old)st.who=me;await loadPeople();fill();await adminView();say(`Done. ${from} is now matched to ${name(to)}${moved?`, and ${moved} album${moved>1?'s':''} moved over`:''}. Ask them to refresh the page.`)
+ }catch{ev.target.disabled=false;say('That did not save. Nothing was changed. Try again.')}};
+$('reqs').onclick=async ev=>{const r=ev.target.closest('[data-u]'),ok=ev.target.matches('[data-ok]');if(!r||!(ok||ev.target.matches('[data-no]')))return;if(ok&&!r.querySelector('select').value){r.querySelector('select').focus();if(!r.querySelector('.need'))r.querySelector('span').insertAdjacentHTML('beforeend','<br><i class="need">Choose who this is first.</i>');return}ev.target.disabled=true;
+ try{if(ok){let id=r.querySelector('select').value;if(id==='+new'){const n=r.querySelector('b').textContent;id=slug(n);while(people.some(p=>p.id===id))id+='2';await setDoc(doc(db,'people',id),{name:n})}await setDoc(doc(db,'members',r.dataset.u),{person:id})}
+  await deleteDoc(doc(db,'requests',r.dataset.u));await loadPeople();fill();adminView()}catch{ev.target.disabled=false;r.querySelector('span').append(' (did not save, try again)')}};
+$('meSave').onclick=async()=>{const v=$('meSel').value;if(!v)return;try{await setDoc(doc(db,'members',user.uid),{person:v});await enter()}catch{$('meline').textContent='That did not save. Try again.'}};
+$('imp').onclick=async()=>{const f=$('file').files[0],say=t=>{$('impmsg').textContent=t};if(!f)return say('Choose the import file first.');$('imp').disabled=true;
+ try{const list=JSON.parse(await f.text()),P=new Map(),M=new Map();
+  for(const [i,e] of list.entries()){const p=slug(e.who),ym=ymOf(e.date),k=key(p,ym);P.set(p,e.who);if(!M.has(k))M.set(k,{person:p,ym,entries:{}});
+   M.get(k).entries['s'+i]={date:e.date,artist:e.artist,album:e.album,year:e.year,rating:e.rating,song:e.song,rec:e.rec,cover:'',itunesId:null,genre:'',n:i}}
+  const have=new Set($('over').checked?[]:(await getDocs(collection(db,'months'))).docs.map(d=>d.id)),known=new Set(people.map(p=>p.id)),jobs=[];
+  for(const [p,n] of P)if(!known.has(p))jobs.push(['people',p,{name:n}]);for(const [k,m] of M)if(!have.has(k))jobs.push(['months',k,m]);
+  for(let i=0;i<jobs.length;i+=50){const b=writeBatch(db);for(const [c,id,d] of jobs.slice(i,i+50))b.set(doc(db,c,id),d);await b.commit();say(`Saving ${Math.min(i+50,jobs.length)} of ${jobs.length}…`)}
+  const ms=jobs.filter(j=>j[0]==='months');allLoaded=false;await loadPeople();fill();adminView();
+  say(ms.length?`Done. Added ${ms.reduce((a,j)=>a+Object.keys(j[2].entries).length,0).toLocaleString()} albums across ${ms.length} months.`:'Everything in that file is already here.')
+ }catch(e){say(denied(e)?'Firebase refused. Check that the rules have your ID in them.':'The import stopped. Run it again and it will pick up where it left off.')}$('imp').disabled=false};
+</script></body></html>
