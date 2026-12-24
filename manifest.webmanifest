@@ -1,0 +1,15 @@
+{
+  "name": "Midnight Marauders",
+  "short_name": "Marauders",
+  "description": "An album a day, logged together.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9fffd",
+  "theme_color": "#b4ffe5",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
